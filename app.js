@@ -83,7 +83,10 @@ function startEqual() {
   const qs = shuffle([[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [2, 5]]); let i = 0; let got = 0;
   const show = () => {
     const [n, d] = qs[i]; const k = 2 + Math.floor(Math.random() * 3); const ok = [n * k, d * k];
-    const wrongs = [[n + k, d + k], [n * k, d], [n, d * k], [d, n]].filter(([x, y]) => Math.abs(x / y - n / d) > 1e-9 && x <= y && y <= 16).slice(0, 3);
+    // three wrong answers that look alike (same size of pieces or the same pattern), never equal to n/d, never twice
+    const seen = new Set([ok.join('/')]);
+    const wrongs = shuffle([[n + k, d + k], [n, d * k], [n * k + 1, d * k], [n * k - 1, d * k], [n * k, d * k + 1], [n + 1, d + 1], [n * k, d]])
+      .filter(([x, y]) => x > 0 && x <= y && y <= 24 && Math.abs(x / y - n / d) > 1e-9 && !seen.has(`${x}/${y}`) && seen.add(`${x}/${y}`)).slice(0, 3);
     $('eq-count').textContent = `${i + 1}/${qs.length}`; $('eq-q').innerHTML = `Vilket bråk är lika mycket som ${frac(n, d)}?`; $('eq-fb').textContent = ''; pizza($('eq-pizza'), d, n);
     choices($('eq-choices'), [frac(...ok), ...wrongs.map((w) => frac(...w))], (first) => { if (first) got++; pizza($('eq-pizza'), ok[1], ok[0]);
       feedback($('eq-fb'), true, `Rätt! Skär varje bit i ${k}: ${frac(n, d)} = ${frac(n * k, d * k)}. Det kallas att <b>förlänga</b>.`);
